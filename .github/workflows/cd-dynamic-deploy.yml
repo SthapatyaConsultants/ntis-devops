@@ -296,12 +296,13 @@ jobs:
           robocopy `
             "${{ needs.prepare.outputs.API_PATH }}" `
             "$backupRoot\API" `
-            /MIR
+            /E `
+            /XD "PropertyPhotoPlanImage" "Uploads"
 
           robocopy `
             "${{ needs.prepare.outputs.UI_PATH }}" `
             "$backupRoot\UI" `
-            /MIR
+            /E
 
           exit 0
 
@@ -340,7 +341,7 @@ jobs:
                 "appsettings.Development.json" `
                 "appsettings.Production.json" `
                 "appsettings.Worker.json" `
-            /XD "Uploads"
+            /XD "PropertyPhotoPlanImage" "Uploads"
 
           $robocopyExitCode = $LASTEXITCODE
 
