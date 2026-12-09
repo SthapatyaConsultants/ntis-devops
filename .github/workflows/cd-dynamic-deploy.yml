@@ -186,127 +186,127 @@ jobs:
 # =========================================================
 # 4. STOP SERVICES + BACKUP
 # =========================================================
-  stop-backup:
-    name: 🛑 Stop Services & Backup
-    needs: [prepare, download]
-    runs-on: [self-hosted, cd, ntis]
-
-    steps:
-
-      - name: Stop API Website & AppPool
-        shell: powershell
-        run: |
-
-          Import-Module WebAdministration
-
-          $site = "${{ needs.prepare.outputs.API_SITE }}"
-
-          Write-Host "IIS Site: $site"
-
-          $siteObject = Get-Website -Name $site -ErrorAction SilentlyContinue
-
-          if (-not $siteObject) {
-            Write-Error "IIS website '$site' does not exist."
-            exit 1
-          }
-
-          # Get the actual Application Pool assigned to this IIS site.
-          $pool = $siteObject.applicationPool
-
-          if (-not $pool) {
-            Write-Error "No Application Pool is assigned to IIS website '$site'."
-            exit 1
-          }
-
-          Write-Host "Application Pool: $pool"
-
-          Stop-Website -Name $site -ErrorAction Stop
-          Stop-WebAppPool -Name $pool -ErrorAction Stop
-
-          $timeout = 30
-          $elapsed = 0
-
-          do {
-            Start-Sleep -Seconds 2
-            $elapsed += 2
-            $siteState = (Get-Website -Name $site).State
-            $poolState = (Get-WebAppPoolState -Name $pool).Value
-            Write-Host "Site: $siteState | AppPool: $poolState"
-          } while (($siteState -ne "Stopped" -or $poolState -ne "Stopped") -and $elapsed -lt $timeout)
-
-          if ($siteState -ne "Stopped" -or $poolState -ne "Stopped") {
-            Write-Error "Failed to stop IIS Site/AppPool. Site=$siteState AppPool=$poolState"
-            exit 1
-          }
-
-          Write-Host "IIS Site and AppPool stopped successfully."
-
-
-      - name: Stop UI Service
-        shell: powershell
-        run: |
-
-          $svc = "${{ needs.prepare.outputs.UI_SERVICE }}"
-
-          $service = Get-Service -Name $svc -ErrorAction SilentlyContinue
-
-          if (-not $service) {
-            Write-Error "Windows service '$svc' does not exist."
-            exit 1
-          }
-
-          if ($service.Status -ne "Stopped") {
-            Stop-Service -Name $svc -Force -ErrorAction Stop
-          }
-
-          $timeout = 30
-          $elapsed = 0
-
-          do {
-            Start-Sleep -Seconds 2
-            $elapsed += 2
-            $service.Refresh()
-            Write-Host "Service State: $($service.Status)"
-          } while ($service.Status -ne "Stopped" -and $elapsed -lt $timeout)
-
-          if ($service.Status -ne "Stopped") {
-            Write-Error "Service '$svc' did not stop. Current state: $($service.Status)"
-            exit 1
-          }
-
-          Write-Host "UI Service stopped successfully."
-
-      - name: Backup Existing Files
-        shell: powershell
-        run: |
-
-          $tenant  = "${{ needs.prepare.outputs.TENANT_NAME }}"
-          $envName = "${{ needs.prepare.outputs.ENV_NAME }}"
-
-          $date = Get-Date -Format "yyyy-MM-dd"
-          $time = Get-Date -Format "HH-mm-ss"
-
-          $backupRoot = "C:\Backup\$tenant\$envName\$date\$time"
-
-          New-Item `
-            -ItemType Directory `
-            -Force `
-            -Path $backupRoot | Out-Null
-
-          robocopy `
-            "${{ needs.prepare.outputs.API_PATH }}" `
-            "$backupRoot\API" `
-            /E `
-            /XD "PropertyPhotoPlanImage" "Uploads"
-
-          robocopy `
-            "${{ needs.prepare.outputs.UI_PATH }}" `
-            "$backupRoot\UI" `
-            /E
-
-          exit 0
-
-
+#  stop-backup:
+#    name: 🛑 Stop Services & Backup
+#    needs: [prepare, download]
+#    runs-on: [self-hosted, cd, ntis]
+#
+#    steps:
+#
+#      - name: Stop API Website & AppPool
+#        shell: powershell
+#        run: |
+#
+#          Import-Module WebAdministration
+#
+#          $site = "${{ needs.prepare.outputs.API_SITE }}"
+#
+#          Write-Host "IIS Site: $site"
+#
+#          $siteObject = Get-Website -Name $site -ErrorAction SilentlyContinue
+#
+#          if (-not $siteObject) {
+#            Write-Error "IIS website '$site' does not exist."
+#            exit 1
+#          }
+#
+#          # Get the actual Application Pool assigned to this IIS site.
+#          $pool = $siteObject.applicationPool
+#
+#          if (-not $pool) {
+#            Write-Error "No Application Pool is assigned to IIS website '$site'."
+#            exit 1
+#          }
+#
+#          Write-Host "Application Pool: $pool"
+#
+#          Stop-Website -Name $site -ErrorAction Stop
+#          Stop-WebAppPool -Name $pool -ErrorAction Stop
+#
+#          $timeout = 30
+#          $elapsed = 0
+#
+#          do {
+#            Start-Sleep -Seconds 2
+#            $elapsed += 2
+#            $siteState = (Get-Website -Name $site).State
+#            $poolState = (Get-WebAppPoolState -Name $pool).Value
+#            Write-Host "Site: $siteState | AppPool: $poolState"
+#          } while (($siteState -ne "Stopped" -or $poolState -ne "Stopped") -and $elapsed -lt $timeout)
+#
+#          if ($siteState -ne "Stopped" -or $poolState -ne "Stopped") {
+#            Write-Error "Failed to stop IIS Site/AppPool. Site=$siteState AppPool=$poolState"
+#            exit 1
+#          }
+#
+#          Write-Host "IIS Site and AppPool stopped successfully."
+#
+#
+#      - name: Stop UI Service
+#        shell: powershell
+#        run: |
+#
+#          $svc = "${{ needs.prepare.outputs.UI_SERVICE }}"
+#
+#          $service = Get-Service -Name $svc -ErrorAction SilentlyContinue
+#
+#          if (-not $service) {
+#            Write-Error "Windows service '$svc' does not exist."
+#            exit 1
+#          }
+#
+#          if ($service.Status -ne "Stopped") {
+#            Stop-Service -Name $svc -Force -ErrorAction Stop
+#          }
+#
+#          $timeout = 30
+#          $elapsed = 0
+#
+#          do {
+#            Start-Sleep -Seconds 2
+#            $elapsed += 2
+#            $service.Refresh()
+#            Write-Host "Service State: $($service.Status)"
+#          } while ($service.Status -ne "Stopped" -and $elapsed -lt $timeout)
+#
+#          if ($service.Status -ne "Stopped") {
+#            Write-Error "Service '$svc' did not stop. Current state: $($service.Status)"
+#            exit 1
+#          }
+#
+#          Write-Host "UI Service stopped successfully."
+#
+#      - name: Backup Existing Files
+#        shell: powershell
+#        run: |
+#
+#          $tenant  = "${{ needs.prepare.outputs.TENANT_NAME }}"
+#          $envName = "${{ needs.prepare.outputs.ENV_NAME }}"
+#
+#          $date = Get-Date -Format "yyyy-MM-dd"
+#          $time = Get-Date -Format "HH-mm-ss"
+#
+#          $backupRoot = "C:\Backup\$tenant\$envName\$date\$time"
+#
+#          New-Item `
+#            -ItemType Directory `
+#            -Force `
+#            -Path $backupRoot | Out-Null
+#
+#          robocopy `
+#            "${{ needs.prepare.outputs.API_PATH }}" `
+#            "$backupRoot\API" `
+#            /E `
+#            /XD "PropertyPhotoPlanImage" "Uploads"
+#
+#          robocopy `
+#            "${{ needs.prepare.outputs.UI_PATH }}" `
+#            "$backupRoot\UI" `
+#            /E
+#
+#          exit 0
+#
+#
 # =========================================================
 # 5. DEPLOY
 # =========================================================
