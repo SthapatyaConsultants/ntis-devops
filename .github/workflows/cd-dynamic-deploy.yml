@@ -381,71 +381,71 @@ jobs:
 # =========================================================
 # 6. START SERVICES
 # =========================================================
-  start:
-    name: 🟢 Start Services
-    needs: [prepare, deploy]
-    runs-on: [self-hosted, cd, ntis]
-
-    steps:
-
-      - name: Start API Website & AppPool
-        shell: powershell
-        run: |
-
-          Import-Module WebAdministration
-
-          $site = "${{ needs.prepare.outputs.API_SITE }}"
-
-          $siteObject = Get-Website -Name $site -ErrorAction SilentlyContinue
-
-          if (-not $siteObject) {
-            Write-Error "IIS website '$site' does not exist."
-            exit 1
-          }
-
-          $pool = $siteObject.applicationPool
-
-          if (-not $pool) {
-            Write-Error "No Application Pool is assigned to IIS website '$site'."
-            exit 1
-          }
-
-          Write-Host "IIS Site: $site"
-          Write-Host "Application Pool: $pool"
-
-          Start-WebAppPool -Name $pool -ErrorAction Stop
-          Start-Website -Name $site -ErrorAction Stop
-
-          $timeout = 30
-          $elapsed = 0
-
-          do {
-            Start-Sleep -Seconds 2
-            $elapsed += 2
-            $poolState = (Get-WebAppPoolState -Name $pool).Value
-            $siteState = (Get-Website -Name $site).State
-            Write-Host "AppPool: $poolState | Site: $siteState"
-          } while (($poolState -ne "Started" -or $siteState -ne "Started") -and $elapsed -lt $timeout)
-
-          if ($poolState -ne "Started" -or $siteState -ne "Started") {
-            Write-Error "Failed to start IIS Site/AppPool. Site=$siteState AppPool=$poolState"
-            exit 1
-          }
-
-          Write-Host "IIS Site and AppPool started successfully."
-
-
-      - name: Start UI Service
-        shell: powershell
-        run: |
-
-          $svc = "${{ needs.prepare.outputs.UI_SERVICE }}"
-
-          $service = Get-Service `
-            -Name $svc `
-            -ErrorAction SilentlyContinue
-
-          if ($service -and $service.Status -ne "Running") {
-
-            sc start $svc
-          }
+#  start:
+#    name: 🟢 Start Services
+#    needs: [prepare, deploy]
+#    runs-on: [self-hosted, cd, ntis]
+#
+#    steps:
+#
+#      - name: Start API Website & AppPool
+#        shell: powershell
+#        run: |
+#
+#          Import-Module WebAdministration
+#
+#          $site = "${{ needs.prepare.outputs.API_SITE }}"
+#
+#          $siteObject = Get-Website -Name $site -ErrorAction SilentlyContinue
+#
+#          if (-not $siteObject) {
+#            Write-Error "IIS website '$site' does not exist."
+#            exit 1
+#          }
+#
+#          $pool = $siteObject.applicationPool
+#
+#          if (-not $pool) {
+#            Write-Error "No Application Pool is assigned to IIS website '$site'."
+#            exit 1
+#          }
+#
+#          Write-Host "IIS Site: $site"
+#          Write-Host "Application Pool: $pool"
+#
+#          Start-WebAppPool -Name $pool -ErrorAction Stop
+#          Start-Website -Name $site -ErrorAction Stop
+#
+#          $timeout = 30
+#          $elapsed = 0
+#
+#          do {
+#            Start-Sleep -Seconds 2
+#            $elapsed += 2
+#            $poolState = (Get-WebAppPoolState -Name $pool).Value
+#            $siteState = (Get-Website -Name $site).State
+#            Write-Host "AppPool: $poolState | Site: $siteState"
+#          } while (($poolState -ne "Started" -or $siteState -ne "Started") -and $elapsed -lt $timeout)
+#
+#          if ($poolState -ne "Started" -or $siteState -ne "Started") {
+#            Write-Error "Failed to start IIS Site/AppPool. Site=$siteState AppPool=$poolState"
+#            exit 1
+#          }
+#
+#          Write-Host "IIS Site and AppPool started successfully."
+#
+#
+#      - name: Start UI Service
+#        shell: powershell
+#        run: |
+#
+#          $svc = "${{ needs.prepare.outputs.UI_SERVICE }}"
+#
+#          $service = Get-Service `
+#            -Name $svc `
+#            -ErrorAction SilentlyContinue
+#
+#          if ($service -and $service.Status -ne "Running") {
+#
+#            sc start $svc
+#          }
