@@ -313,7 +313,7 @@ jobs:
   deploy:
     name: 🚀 Deploy Application
     # needs: [prepare, stop-backup]
-    needs: [prepare]
+    needs: [prepare, download]
     runs-on: [self-hosted, cd, ntis]
 
     steps:
