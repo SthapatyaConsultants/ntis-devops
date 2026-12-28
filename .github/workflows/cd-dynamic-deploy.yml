@@ -297,7 +297,7 @@ jobs:
             "${{ needs.prepare.outputs.API_PATH }}" `
             "$backupRoot\API" `
             /E `
-            /XD "PropertyPhotoPlanImage" "Uploads"
+            /XD "PropertyPhotoPlanImage" "Uploads" "PlanServerImportFolder" "PropertyPhotoImage"
 
           robocopy `
             "${{ needs.prepare.outputs.UI_PATH }}" `
