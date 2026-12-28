@@ -341,7 +341,7 @@ jobs:
                 "appsettings.Development.json" `
                 "appsettings.Production.json" `
                 "appsettings.Worker.json" `
-            /XD "PropertyPhotoPlanImage" "Uploads"
+            /XD "PropertyPhotoPlanImage" "Uploads" "PlanServerImportFolder" "PropertyPhotoImage"
 
           $robocopyExitCode = $LASTEXITCODE
 
