@@ -193,6 +193,36 @@ jobs:
 
     steps:
 
+      - name: Backup Existing Files
+        shell: powershell
+        run: |
+
+          $tenant  = "${{ needs.prepare.outputs.TENANT_NAME }}"
+          $envName = "${{ needs.prepare.outputs.ENV_NAME }}"
+
+          $date = Get-Date -Format "yyyy-MM-dd"
+          $time = Get-Date -Format "HH-mm-ss"
+
+          $backupRoot = "C:\Backup\$tenant\$envName\$date\$time"
+
+          New-Item `
+            -ItemType Directory `
+            -Force `
+            -Path $backupRoot | Out-Null
+
+          robocopy `
+            "${{ needs.prepare.outputs.API_PATH }}" `
+            "$backupRoot\API" `
+            /E `
+            /XD "PropertyPhotoPlanImage" "Uploads" "PlanServerImportFolder" "PropertyPhotoImage"
+
+          robocopy `
+            "${{ needs.prepare.outputs.UI_PATH }}" `
+            "$backupRoot\UI" `
+            /E
+
+          exit 0
+
       - name: Stop API Website & AppPool
         shell: powershell
         run: |
@@ -276,35 +306,7 @@ jobs:
 
           Write-Host "UI Service stopped successfully."
 
-      - name: Backup Existing Files
-        shell: powershell
-        run: |
 
-          $tenant  = "${{ needs.prepare.outputs.TENANT_NAME }}"
-          $envName = "${{ needs.prepare.outputs.ENV_NAME }}"
-
-          $date = Get-Date -Format "yyyy-MM-dd"
-          $time = Get-Date -Format "HH-mm-ss"
-
-          $backupRoot = "C:\Backup\$tenant\$envName\$date\$time"
-
-          New-Item `
-            -ItemType Directory `
-            -Force `
-            -Path $backupRoot | Out-Null
-
-          robocopy `
-            "${{ needs.prepare.outputs.API_PATH }}" `
-            "$backupRoot\API" `
-            /E `
-            /XD "PropertyPhotoPlanImage" "Uploads" "PlanServerImportFolder" "PropertyPhotoImage"
-
-          robocopy `
-            "${{ needs.prepare.outputs.UI_PATH }}" `
-            "$backupRoot\UI" `
-            /E
-
-          exit 0
 
 
 # =========================================================
